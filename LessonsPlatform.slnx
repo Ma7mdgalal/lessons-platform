@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LessonsPlatform.Api/LessonsPlatform.Api.csproj" />
+    <Project Path="src/LessonsPlatform.Application/LessonsPlatform.Application.csproj" />
+    <Project Path="src/LessonsPlatform.Domain/LessonsPlatform.Domain.csproj" />
+    <Project Path="src/LessonsPlatform.Infrastructure/LessonsPlatform.Infrastructure.csproj" />
+  </Folder>
+</Solution>
