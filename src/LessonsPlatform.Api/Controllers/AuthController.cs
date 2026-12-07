@@ -10,57 +10,45 @@ namespace LessonsPlatform.Api.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly ITokenService _tokenService;
+    private readonly IAuthService _authService;
 
-    public AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService)
+    public AuthController(UserManager<ApplicationUser> userManager, IAuthService authService)
     {
         _userManager = userManager;
-        _tokenService = tokenService;
+        _authService = authService;
     }
     //   /api/auth/register
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
-        var user = new ApplicationUser
+        try
         {
-            UserName = request.Email,
-            Email = request.Email,
-            DisplayName = request.DisplayName
-        };
-
-        var result = await _userManager.CreateAsync(user, request.Password);
-
-        if (!result.Succeeded)
-            return BadRequest(result.Errors);
-
-        var roleResult = await _userManager.AddToRoleAsync(user, "Student");
-        if (!roleResult.Succeeded)
-            return BadRequest(roleResult.Errors);
-
-        return Ok(await IssueToken(user));
+            return Ok(await _authService.RegisterAsync(request));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
-
+    //   /api/auth/refresh
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh(RefreshRequest request)
+    {
+        var result = await _authService.RefreshAsync(request.RefreshToken);
+        return result is null ? Unauthorized() : Ok(result);
+    }
     //   /api/auth/login
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
-
-        if (user is null || !user.IsActive)
-            return Unauthorized();
-
-        if (!await _userManager.CheckPasswordAsync(user, request.Password))
-            return Unauthorized();
-
-        return Ok(await IssueToken(user));
+        var result = await _authService.LoginAsync(request);
+        return result is null ? Unauthorized() : Ok(result);
     }
-
-    private async Task<TokenResult> IssueToken(ApplicationUser user)
+    //   /api/auth/logout
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(RefreshRequest request)
     {
-        var roles = await _userManager.GetRolesAsync(user);
-
-        var tokenRequest = new TokenRequest(user.Id, user.Email!, user.DisplayName, roles.ToList());
-
-        return _tokenService.CreateAccessToken(tokenRequest);
+        await _authService.LogoutAsync(request.RefreshToken);
+        return NoContent();
     }
 }
