@@ -8,12 +8,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 // Authentication Services
@@ -55,7 +55,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("StudentOnly", p => p.RequireRole("Student"));
+    options.AddPolicy("InstructorOnly", p => p.RequireRole("Instructor"));
+    options.AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
+});
+
 
 // Add DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -65,6 +71,8 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 await app.Services.SeedRolesAsync();
+await app.Services.SeedUsersAsync();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
