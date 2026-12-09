@@ -5,4 +5,7 @@
     <Project Path="src/LessonsPlatform.Domain/LessonsPlatform.Domain.csproj" />
     <Project Path="src/LessonsPlatform.Infrastructure/LessonsPlatform.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Api.Tests/Api.Tests.csproj" />
+  </Folder>
 </Solution>

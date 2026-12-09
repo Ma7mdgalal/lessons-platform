@@ -1,5 +1,6 @@
 using LessonsPlatform.Application.Authentication;
 using LessonsPlatform.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,7 @@ public class AuthController : ControllerBase
         _authService = authService;
     }
     //   /api/auth/register
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
@@ -31,6 +33,7 @@ public class AuthController : ControllerBase
         }
     }
     //   /api/auth/refresh
+    [AllowAnonymous]
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(RefreshRequest request)
     {
@@ -38,6 +41,7 @@ public class AuthController : ControllerBase
         return result is null ? Unauthorized() : Ok(result);
     }
     //   /api/auth/login
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
@@ -45,6 +49,7 @@ public class AuthController : ControllerBase
         return result is null ? Unauthorized() : Ok(result);
     }
     //   /api/auth/logout
+    [Authorize]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout(RefreshRequest request)
     {
